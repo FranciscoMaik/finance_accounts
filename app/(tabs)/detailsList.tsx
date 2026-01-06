@@ -1,58 +1,65 @@
-import { ButtonList, WrapperPage } from '@/components';
+import { ButtonList, FloatingButton, WrapperPage } from '@/components';
+import { ModalAddSubList } from '@/components/modals';
+import { supabase } from '@/settings/supabase';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 
-const data = [
-  {
-    id: 1,
-    title: 'Janeiro',
-    onPress: () => {},
-  },
-  {
-    id: 2,
-    title: 'Fevereiro',
-    onPress: () => {},
-  },
-  {
-    id: 3,
-    title: 'Março',
-    onPress: () => {},
-  },
-  {
-    id: 4,
-    title: 'Abril',
-    onPress: () => {},
-  },
-  {
-    id: 5,
-    title: 'Maio',
-    onPress: () => {},
-  },
-  {
-    id: 6,
-    title: 'Junho',
-    onPress: () => {},
-  },
-];
 export default function DetailsList() {
-  const { id } = useLocalSearchParams();
+  const { id, title } = useLocalSearchParams();
   const router = useRouter();
-  console.log(id);
+
+  const [data, setData] = useState<any[]>([]);
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  async function getListItems() {
+    setLoading(true);
+    const { data, error } = await supabase.from('sublist_user').select('*').eq('id_list', id);
+    if (error) {
+      console.error(error);
+    } else {
+      setData(data);
+    }
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    getListItems();
+  }, [id]);
+
   return (
-    <WrapperPage>
-      <FlatList
-        data={data}
-        keyExtractor={(item) => item.id.toString()}
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
-        renderItem={({ item }) => (
-          <ButtonList
-            key={item.id}
-            title={item.title}
-            onPress={() => router.push(`/listItems?id=${item.id}`)}
+    <>
+      <WrapperPage title={title as string} goBack={true}>
+        {loading ? (
+          <ActivityIndicator
+            className="flex-1 items-center justify-center"
+            size="large"
+            color="#0000ff"
+          />
+        ) : (
+          <FlatList
+            data={data}
+            keyExtractor={(item) => item.id.toString()}
+            ItemSeparatorComponent={() => <View style={styles.separator} />}
+            renderItem={({ item }) => (
+              <ButtonList
+                key={item.id}
+                title={item.title}
+                onPress={() => router.push(`/listItems?id=${item.id}&title=${item.title}`)}
+              />
+            )}
           />
         )}
+        <FloatingButton title="+" onPress={() => setOpen(true)} />
+      </WrapperPage>
+      <ModalAddSubList
+        open={open}
+        onClose={() => setOpen(false)}
+        idList={Number(id)}
+        getSubLists={getListItems}
       />
-    </WrapperPage>
+    </>
   );
 }
 
