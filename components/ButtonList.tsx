@@ -1,14 +1,13 @@
 import { Feather } from '@expo/vector-icons';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, type TouchableOpacityProps, View } from 'react-native';
 
-interface ButtonListProps {
+interface ButtonListProps extends TouchableOpacityProps {
   title: string;
-  onPress: () => void;
 }
 
-export const ButtonList = ({ title, onPress }: ButtonListProps) => {
+export const ButtonList = ({ title, ...props }: ButtonListProps) => {
   return (
-    <TouchableOpacity activeOpacity={0.8} onPress={onPress} style={styles.button}>
+    <TouchableOpacity activeOpacity={0.8} {...props} style={styles.button}>
       <View style={styles.container}>
         <View style={styles.icon}>
           <Text>{title.slice(0, 2).toUpperCase()}</Text>
