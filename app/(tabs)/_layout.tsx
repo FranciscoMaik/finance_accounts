@@ -25,6 +25,12 @@ export default function RootLayout() {
           title: 'Itens da Lista',
         }}
       />
+      <Stack.Screen
+        name="editList"
+        options={{
+          title: 'Editar Lista',
+        }}
+      />
     </Stack>
   );
 }
