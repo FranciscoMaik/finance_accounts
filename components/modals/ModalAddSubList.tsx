@@ -1,6 +1,7 @@
 import { supabase } from '@/settings/supabase';
+import { showToast } from '@/utils/helpers';
 import { useState } from 'react';
-import { Alert, Modal, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Modal, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 interface ModalAddListProps {
   open: boolean;
@@ -20,7 +21,7 @@ export const ModalAddSubList: React.FC<ModalAddListProps> = ({
 
   function handleSave() {
     if (!title.trim()) {
-      Alert.alert('Erro', 'Por favor, digite um nome para a lista');
+      showToast({ message: 'Por favor, digite um nome para a lista', type: 'error' });
       return;
     }
 
@@ -30,15 +31,19 @@ export const ModalAddSubList: React.FC<ModalAddListProps> = ({
   }
 
   async function handleAddList() {
-    const { data, error } = await supabase.from('sublist_user').insert({
-      title: title,
-      id_list: idList,
-    });
-    if (error) {
-      console.error(error);
-    } else {
+    setLoading(true);
+    try {
+      await supabase.from('sublist_user').insert({
+        title: title,
+        id_list: idList,
+      });
       getSubLists();
-      onClose();
+      handleClose();
+      showToast({ message: 'Lista adicionada com sucesso', type: 'success' });
+    } catch {
+      showToast({ message: 'Houve um erro ao tentar adicionar a lista', type: 'error' });
+    } finally {
+      setLoading(false);
     }
   }
 
