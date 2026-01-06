@@ -3,4 +3,5 @@ export interface ISubListUser {
   title: string;
   id_list: number;
   created_at: string;
+  is_show: boolean;
 }
