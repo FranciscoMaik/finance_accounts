@@ -1,75 +1,67 @@
+import { supabase } from '@/settings/supabase';
+import { formatCurrencyBRL } from '@/utils';
+import { Feather } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { Button, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
+import { ConfirmDeleteItemModal, EditItemModal } from './modals';
 
 interface ItemListProps {
   title: string;
   value: number;
+  id: number;
+  getItems: () => void;
 }
 
-export const ItemList = ({ title, value }: ItemListProps) => {
+export const ItemList = ({ title, value, id, getItems }: ItemListProps) => {
   const [valueItem, setValueItem] = useState<number>(value);
-  const handleChange = (text: string) => {
-    const numericValue = parseFloat(text.replace(',', '.'));
-    if (!isNaN(numericValue)) {
-      setValueItem((prev) => prev + numericValue);
+  const [openConfirmDeleteItem, setOpenConfirmDeleteItem] = useState(false);
+  const [openEditItem, setOpenEditItem] = useState(false);
+
+  const handleEdit = () => {
+    setOpenEditItem(true);
+  };
+
+  const handleDelete = () => {
+    setOpenConfirmDeleteItem(true);
+  };
+
+  async function handleDeleteItem() {
+    const { error } = await supabase.from('items').delete().eq('id', id);
+    if (error) {
+      console.error(error);
     } else {
-      setValueItem((prev) => prev - 1);
+      getItems();
     }
-  };
-
-  const handleSum = () => {
-    setValueItem((prev) => prev + 1);
-  };
-
-  const handleSubtract = () => {
-    setValueItem((prev) => prev - 1);
-  };
+  }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>{title}</Text>
-      <TextInput
-        style={styles.input}
-        keyboardType="numeric"
-        value={valueItem.toString()}
-        onChangeText={handleChange}
-        placeholder="Valor"
-      />
-      <View style={styles.buttonContainer}>
-        <Button title="Somar" onPress={handleSum} />
-        <Button title="Subtrair" onPress={handleSubtract} />
+    <>
+      <View className="flex-row items-center justify-between mb-4 border-b border-gray-200 pb-4">
+        <View>
+          <Text className="text-lg font-semibold">{title}</Text>
+          <Text className="text-md text-gray-500">{formatCurrencyBRL(valueItem)}</Text>
+        </View>
+        <View className="flex-row gap-8">
+          <TouchableOpacity onPress={handleEdit}>
+            <Feather name="edit-2" size={20} color="#0000ff" />
+          </TouchableOpacity>
+          <TouchableOpacity onPress={handleDelete}>
+            <Feather name="trash-2" size={20} color="#ff0000" />
+          </TouchableOpacity>
+        </View>
       </View>
-    </View>
+      <ConfirmDeleteItemModal
+        open={openConfirmDeleteItem}
+        onClose={() => setOpenConfirmDeleteItem(false)}
+        onConfirmeDelete={handleDeleteItem}
+      />
+      <EditItemModal
+        open={openEditItem}
+        onClose={() => setOpenEditItem(false)}
+        valueCurrent={valueItem}
+        valueNew={valueItem}
+        setNewValue={setValueItem}
+      />
+    </>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    padding: 12,
-    borderRadius: 8,
-    backgroundColor: '#fff',
-    marginVertical: 8,
-    alignItems: 'center',
-    elevation: 2,
-    gap: 12,
-  },
-  title: {
-    fontSize: 18,
-    marginBottom: 8,
-  },
-  input: {
-    width: 100,
-    borderColor: '#ccc',
-    borderWidth: 1,
-    borderRadius: 5,
-    padding: 8,
-    textAlign: 'center',
-    marginBottom: 8,
-  },
-  buttonContainer: {
-    flexDirection: 'row',
-    gap: 12,
-    width: '100%',
-    justifyContent: 'space-between',
-  },
-});
